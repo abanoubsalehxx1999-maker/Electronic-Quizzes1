@@ -140,13 +140,17 @@ th{color:var(--muted);font-weight:600;background:var(--panel2)}
 
 <div id="v-upload" class="card hide">
 <h2>رابط تحميل التطبيق (GitHub Releases)</h2>
+<div class="download-item"><b>روابط دخول الطلاب (كل رابط يعرض تطبيق مجموعته فقط)</b>
+<p>النمط الخطي:<br><span class="link" id="linkLin" dir="ltr"></span> <button class="btn sm alt" data-cp="linkLin">نسخ</button></p>
+<p>نمط التعليقات:<br><span class="link" id="linkFb" dir="ltr"></span> <button class="btn sm alt" data-cp="linkFb">نسخ</button></p></div>
 <label>اسم الإصدار</label><input id="lkTitle" placeholder="التطبيق الخطي - الإصدار 1">
 <label>رقم الإصدار</label><input id="lkVer" placeholder="1.0">
 <label>رابط التحميل المباشر</label><input id="lkUrl" dir="ltr" placeholder="https://github.com/USER/REPO/releases/download/v1.0/app.apk">
+<label>المجموعة</label><select id="lkKind"><option value="lin">النمط الخطي</option><option value="fb">نمط التعليقات</option></select>
 <p><button class="btn warn" id="lkBtn">حفظ الرابط</button></p>
 <div id="upMsg" class="msg"></div>
 <h2 style="margin-top:22px">الروابط المحفوظة</h2>
-<div class="wrap"><table><thead><tr><th>الاسم</th><th>الإصدار</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="fileBody"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th>الاسم</th><th>المجموعة</th><th>الإصدار</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="fileBody"></tbody></table></div>
 </div>
 </section>
 </main>
@@ -158,6 +162,10 @@ const BUCKET="video", FOLDER="app";
 const H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"};
 const $=id=>document.getElementById(id);
 let me=null, users=[], results=[], current=null;
+const TYPE=new URLSearchParams(location.search).get("type");
+const KIND=TYPE==="comments"?"fb":TYPE==="linear"?"lin":null;
+const KIND_NAME={lin:"النمط الخطي",fb:"نمط التعليقات"};
+if(KIND){const b=document.createElement("span");b.className="pill o";b.style.marginInlineStart="10px";b.textContent=KIND_NAME[KIND];$("siteTitle").after(b)}
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mode=t=>t.includes("نمط التعليقات")?"fb":"lin";
@@ -270,7 +278,7 @@ async function getSetting(k,d=""){const r=await api("site_settings?key=eq."+enco
 async function putSetting(k,v){await api("site_settings?on_conflict=key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({key:k,value:v,updated_at:new Date().toISOString()})})}
 async function loadStudentControls(){gradesAreVisible=(await getSetting("grades_visible","false"))==="true";results=gradesAreVisible?await api(`quiz_results?user_id=eq.${me.id}&select=*&order=updated_at.desc`):[]}
 async function renderStudentWelcome(){$("studentWelcomeText").innerHTML=safeWelcome(await getSetting("welcome_html",defaultWelcome))}
-async function renderStudentFiles(){try{const a=await api("app_files?select=*&order=created_at.desc");$("studentFiles").innerHTML=a.map(x=>`<div class="download-item"><b>${esc(x.title)}</b> — الإصدار ${esc(x.version||"—")} <a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">تحميل التطبيق</a></div>`).join("")||"<p>لا توجد تطبيقات متاحة حالياً.</p>"}catch(e){$("studentFiles").textContent=e.message}$("studentResultsLink").classList.toggle("hide",!gradesAreVisible)}
+async function renderStudentFiles(){try{if(!KIND){$("studentFiles").innerHTML="<p>استخدم الرابط الخاص بمجموعتك لعرض التطبيق المناسب.</p>";$("studentResultsLink").classList.toggle("hide",!gradesAreVisible);return}const a=await api(`app_files?select=*&kind=eq.${KIND}&order=created_at.desc`);$("studentFiles").innerHTML=a.map(x=>`<div class="download-item"><b>${esc(x.title)}</b> — الإصدار ${esc(x.version||"—")} <a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">تحميل التطبيق</a></div>`).join("")||"<p>لا توجد تطبيقات متاحة حالياً.</p>"}catch(e){$("studentFiles").textContent=e.message}$("studentResultsLink").classList.toggle("hide",!gradesAreVisible)}
 $("welcomeContinue").onclick=()=>show("student-downloads");$("goResults").onclick=()=>openStudent(me.id);
 /* ---------- header settings ---------- */
 async function loadSettings(){
@@ -379,20 +387,27 @@ $("pdfAll").onclick=()=>window.print();
 async function listFiles(){
   try{
     const a=await api("app_files?select=*&order=created_at.desc");
-    $("fileBody").innerHTML=a.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.version)}</td><td>${date(x.created_at)}</td>
+    $("fileBody").innerHTML=a.map(x=>`<tr><td>${esc(x.title)}</td><td><span class="pill ${x.kind?"g":"r"}">${x.kind?KIND_NAME[x.kind]:"غير مصنف"}</span></td><td>${esc(x.version)}</td><td>${date(x.created_at)}</td>
       <td><a class="btn sm" href="${esc(x.url)}" download rel="noopener">تحميل</a>
       <button class="btn sm alt" data-c="${esc(x.url)}">نسخ الرابط</button>
-      <button class="btn sm warn" data-d="${x.id}">حذف</button></td></tr>`).join("")||`<tr><td colspan="4">لا توجد روابط محفوظة بعد</td></tr>`;
+      <button class="btn sm alt" data-k="lin|${x.id}">خطي</button><button class="btn sm alt" data-k="fb|${x.id}">تعليقات</button>
+      <button class="btn sm warn" data-d="${x.id}">حذف</button></td></tr>`).join("")||`<tr><td colspan="5">لا توجد روابط محفوظة بعد</td></tr>`;
     $("fileBody").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.c);b.textContent="تم النسخ"});
+    $("fileBody").querySelectorAll("[data-k]").forEach(b=>b.onclick=async()=>{
+      const [k,id]=b.dataset.k.split("|");
+      try{await api(`app_files?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({kind:k})});listFiles()}catch(e){alert(e.message)}});
     $("fileBody").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{
       if(!confirm("حذف هذا الرابط؟"))return;
       await api(`app_files?id=eq.${b.dataset.d}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});listFiles()});
-  }catch(e){$("fileBody").innerHTML=`<tr><td colspan="4">تعذر تحميل الروابط: ${esc(e.message)}</td></tr>`}
+  }catch(e){$("fileBody").innerHTML=`<tr><td colspan="5">تعذر تحميل الروابط: ${esc(e.message)}</td></tr>`}
 }
+const base=location.origin+location.pathname;
+$("linkLin").textContent=base+"?type=linear";$("linkFb").textContent=base+"?type=comments";
+document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText($(b.dataset.cp).textContent);b.textContent="تم النسخ"});
 $("lkBtn").onclick=async()=>{
   const t=$("lkTitle").value.trim(),v=$("lkVer").value.trim(),u=$("lkUrl").value.trim(),m=$("upMsg");
   if(!t||!u.startsWith("https://")){m.className="msg";return m.textContent="اكتب الاسم ورابطاً يبدأ بـ https://"}
-  try{await api("app_files",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({title:t,version:v,url:u})});
+  try{await api("app_files",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({title:t,version:v,url:u,kind:$("lkKind").value})});
     m.className="msg ok";m.textContent="تم حفظ الرابط";$("lkTitle").value=$("lkVer").value=$("lkUrl").value="";listFiles()
   }catch(e){m.className="msg";m.textContent=e.message}
 };
