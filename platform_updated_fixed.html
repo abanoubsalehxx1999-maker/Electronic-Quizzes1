@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة الاختبارات الإلكترونية</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#06141f;--panel:#0b2233;--panel2:#0f2c42;--line:#17405a;--teal:#00d2c2;--orange:#ff9a1f;--text:#eaf6f8;--muted:#8fb0bd;--bad:#ff6b6b;--ok:#3ddc97}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.hero{background:linear-gradient(120deg,#06324a,#0a6a78);border-bottom:1px solid var(--line)}
+.hero .in{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:16px}
+.hero img{height:64px;border-radius:10px;display:block}
+.hero h1{margin:0;font-size:1.15rem;font-weight:800;flex:1}
+.hero small{display:block;color:#bfe9ee;font-weight:400;font-size:.8rem}
+main{max-width:1100px;margin:auto;padding:22px 20px 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px}
+h2{margin:0 0 14px;font-size:1.15rem}
+.btn{background:var(--teal);color:#05202b;border:0;border-radius:10px;padding:9px 18px;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--teal);border:1px solid var(--teal)}
+.btn.warn{background:var(--orange)}
+.btn.sm{padding:4px 12px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+label{display:block;margin:10px 0 4px;color:var(--muted);font-size:.9rem}
+.auth{max-width:420px;margin:40px auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 18px;cursor:pointer;font-weight:600}
+.tabs button.on{background:var(--panel2);color:var(--orange);border-color:var(--orange)}
+.msg{min-height:24px;margin-top:10px;color:var(--bad)}
+.msg.ok{color:var(--ok)}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600;background:var(--panel2)}
+.pill{border-radius:20px;padding:2px 12px;font-size:.8rem;font-weight:600}
+.pill.g{background:#0e3d33;color:var(--ok)}.pill.r{background:#432026;color:var(--bad)}.pill.o{background:#3f2a0c;color:var(--orange)}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.row input{max-width:280px}
+.bar{height:12px;background:var(--bg);border-radius:8px;overflow:hidden;margin:12px 0;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--orange));transition:width .2s}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:16px}
+.cmp div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cmp b{font-size:1.5rem;color:var(--orange)}
+.hide{display:none!important}
+.link{word-break:break-all;color:var(--teal)}
+@media print{body{background:#fff;color:#000}.hero,.tabs,.no-print,.btn{display:none!important}.card{border:0;background:#fff;color:#000;padding:0}th{background:#eee;color:#000}td,th{border-color:#bbb;color:#000}.cmp div{background:#fff;border-color:#bbb}.cmp b{color:#000}.pill{border:1px solid #888;background:#fff;color:#000}}
+.editor{min-height:170px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.toolbar button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.welcome-content{line-height:2}.download-item{background:var(--panel2);padding:14px;border:1px solid var(--line);border-radius:10px;margin:10px 0}.stu{margin-bottom:28px;padding-bottom:18px;border-bottom:2px solid var(--line)}.stu h3{color:var(--orange);margin:0 0 8px}.stu h4{margin:16px 0 6px;color:var(--teal)}@media print{.stu{break-inside:avoid;border-color:#999}.stu h3,.stu h4{color:#000}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<img src="icon.png" alt="الاختبارات الإلكترونية">
+<h1><span id="siteTitle">بيئة الاختبارات الإلكترونية</span><small id="siteSub">تفاعل نمط الإبحار ومستوى الخبرة السابقة في بيئة تعلم نقال</small></h1>
+<button class="btn alt hide" id="logout">تسجيل الخروج</button>
+</div></header>
+<main>
+
+<section id="authBox" class="card auth">
+<div class="tabs"><button class="on" data-a="login">تسجيل الدخول</button><button data-a="reg">إنشاء حساب</button></div>
+<div id="loginForm">
+<label>اسم المستخدم</label><input id="lu" autocomplete="username">
+<label>كلمة المرور</label><input id="lp" type="password" autocomplete="current-password">
+<p><button class="btn" id="loginBtn">دخول</button></p>
+</div>
+<div id="regForm" class="hide">
+<label>الاسم</label><input id="rn">
+<label>اسم المستخدم</label><input id="ru">
+<label>كلمة المرور</label><input id="rp" type="password">
+<label>تأكيد كلمة المرور</label><input id="rp2" type="password">
+<label>الكلية</label><input id="rc">
+<label>المستوى</label><input id="rl">
+<p><button class="btn" id="regBtn">إنشاء الحساب</button></p>
+</div>
+<div class="msg" id="authMsg" role="alert"></div>
+</section>
+
+<section id="app" class="hide">
+<div class="tabs no-print" id="mainTabs"></div>
+
+<div id="v-welcome" class="card hide"><h2>مرحباً بك</h2><div id="studentWelcomeText" class="welcome-content"></div><p><button class="btn" id="welcomeContinue">متابعة إلى تحميل التطبيق</button></p></div>
+<div id="v-student-downloads" class="card hide"><h2>تحميل التطبيقات</h2><div id="studentFiles"></div><p id="studentResultsLink" class="hide"><button class="btn" id="goResults">الانتقال إلى نتائجي</button></p></div>
+<div id="v-students" class="card hide">
+<h2>الطلاب</h2>
+<div class="row no-print"><input id="q" placeholder="بحث بالاسم أو اسم المستخدم"></div>
+<div class="wrap"><table><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الكلية</th><th>المستوى</th><th>الموديولات المفتوحة</th><th>الحالة</th><th>الصلاحية</th><th class="no-print">إجراءات</th></tr></thead><tbody id="stBody"></tbody></table></div>
+</div>
+
+<div id="v-compare" class="card hide">
+<h2>مقارنة القبلي والبعدي لكل الطلاب</h2>
+<div class="row no-print"><button class="btn" id="xlAll">تحميل Excel</button><button class="btn alt" id="pdfAll">حفظ PDF</button></div>
+<div class="wrap"><table><thead><tr><th rowspan="2">الطالب</th><th colspan="3">النمط الخطي</th><th colspan="3">نمط التعليقات</th></tr><tr><th>قبلي</th><th>بعدي</th><th>الفرق</th><th>قبلي</th><th>بعدي</th><th>الفرق</th></tr></thead><tbody id="cmpBody"></tbody><tfoot id="cmpFoot"></tfoot></table></div>
+</div>
+
+<div id="v-detail" class="card hide">
+<h2 id="dTitle">نتائج الطالب</h2>
+<div class="row no-print"><button class="btn" id="xlOne">تحميل Excel</button><button class="btn alt" id="pdfOne">حفظ PDF</button><button class="btn alt hide" id="backBtn">رجوع للطلاب</button></div>
+<div id="dBody"></div>
+</div>
+
+<div id="v-report" class="card hide">
+<h2>تقرير الطلاب: أحدث درجة لكل اختبار</h2>
+<div class="row no-print"><button class="btn" id="xlRep">تحميل Excel</button><button class="btn alt" id="pdfRep">حفظ PDF</button></div>
+<div id="repBody"></div>
+</div>
+
+<div id="v-header" class="card hide">
+<h2>بيانات الهيدر</h2>
+<label>عنوان الموقع</label><input id="hdTitle">
+<label>العنوان الفرعي</label><input id="hdSub">
+<p><button class="btn warn" id="hdSave">حفظ التغييرات</button></p>
+<div id="hdMsg" class="msg"></div>
+
+<h2 style="margin-top:24px">تعديل شاشة الترحيب</h2>
+<div id="welcomeToolbar" class="toolbar">
+  <button type="button" data-cmd="bold">عريض</button>
+  <button type="button" data-cmd="italic">مائل</button>
+  <button type="button" data-cmd="underline">تسطير</button>
+  <button type="button" id="welcomeColor">لون النص</button>
+  <button type="button" id="welcomeSize">حجم الخط</button>
+</div>
+<div id="welcomeEditor" class="editor" contenteditable="true" aria-label="محتوى رسالة الترحيب"></div>
+<p><button class="btn warn" id="welcomeSave" type="button">حفظ رسالة الترحيب</button></p>
+<div id="welcomeMsg" class="msg" role="status"></div>
+
+<div id="gradeControl" class="card" style="margin-top:20px">
+  <h2>إعدادات ظهور الدرجات</h2>
+  <label><input id="gradesVisible" type="checkbox" style="width:auto"> السماح للطلاب بمشاهدة درجاتهم</label>
+  <p><button class="btn warn" id="gradesSave" type="button">حفظ إعدادات الدرجات</button></p>
+  <div id="gradesMsg" class="msg" role="status"></div>
+</div>
+</div>
+
+<div id="v-upload" class="card hide">
+<h2>رابط تحميل التطبيق (GitHub Releases)</h2>
+<label>اسم الإصدار</label><input id="lkTitle" placeholder="التطبيق الخطي - الإصدار 1">
+<label>رقم الإصدار</label><input id="lkVer" placeholder="1.0">
+<label>رابط التحميل المباشر</label><input id="lkUrl" dir="ltr" placeholder="https://github.com/USER/REPO/releases/download/v1.0/app.apk">
+<p><button class="btn warn" id="lkBtn">حفظ الرابط</button></p>
+<div id="upMsg" class="msg"></div>
+<h2 style="margin-top:22px">الروابط المحفوظة</h2>
+<div class="wrap"><table><thead><tr><th>الاسم</th><th>الإصدار</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="fileBody"></tbody></table></div>
+</div>
+</section>
+</main>
+
+<script>
+const SB="https://ddnvmhmywdrfjxnvhogs.supabase.co";
+const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRkbnZtaG15d2RyZmp4bnZob2dzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYwMTkxMDMsImV4cCI6MjEwMTU5NTEwM30.LbIdQfoPduIEG0n_1OR0ALVkRENGbttkENwK4WU-Y4Q";
+const BUCKET="video", FOLDER="app";
+const H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"};
+const $=id=>document.getElementById(id);
+let me=null, users=[], results=[], current=null;
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mode=t=>t.includes("نمط التعليقات")?"fb":"lin";
+const phase=t=>t.includes("القبلي")?"pre":t.includes("البعدي")?"post":"other";
+const modeName=m=>m==="fb"?"نمط التعليقات":"النمط الخطي";
+const phaseName=p=>p==="pre"?"قبلي":p==="post"?"بعدي":"آخر";
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const f=v=>v==null?"—":v.toFixed(1)+"%";
+const diff=(a,b)=>a==null||b==null?'<span>—</span>':`<span class="${b-a>=0?"up":"down"}">${b-a>=0?"+":""}${(b-a).toFixed(1)}</span>`;
+const date=d=>d?new Date(d).toLocaleString("ar-EG"):"";
+
+async function api(path,opt={}){
+  const {headers:extra,...rest}=opt;
+  const r=await fetch(SB+"/rest/v1/"+path,{...rest,headers:{...H,...(extra||{})}});
+  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||"تعذر الاتصال بالخادم");
+  const t=await r.text();
+  return t?JSON.parse(t):null;
+}
+const say=(t,ok)=>{$("authMsg").textContent=t;$("authMsg").className="msg"+(ok?" ok":"")};
+
+/* ---------- auth ---------- */
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-a]").forEach(x=>x.classList.toggle("on",x===b));
+  $("loginForm").classList.toggle("hide",b.dataset.a!=="login");
+  $("regForm").classList.toggle("hide",b.dataset.a!=="reg");say("");
+});
+$("loginBtn").onclick=async()=>{
+  const u=$("lu").value.trim(),p=$("lp").value;
+  if(!u||!p)return say("أدخل اسم المستخدم وكلمة المرور");
+  if(u==="admin"&&p==="adminmo"){return start({id:0,full_name:"المدير العام",username:"admin",admin:true});}
+  try{
+    const rows=await api(`users?username=eq.${encodeURIComponent(u)}&select=*&limit=1`);
+    if(!rows.length||rows[0].password!==p)return say("اسم المستخدم أو كلمة المرور غير صحيحة");
+    if(!rows[0].active)return say("هذا الحساب موقوف، تواصل مع المدير");
+    start(rows[0]);
+  }catch(e){say(e.message)}
+};
+$("regBtn").onclick=async()=>{
+  const v=id=>$(id).value.trim();
+  if(!v("rn")||!v("ru")||!$("rp").value||!v("rc")||!v("rl"))return say("أكمل كل الحقول");
+  if($("rp").value!==$("rp2").value)return say("كلمتا المرور غير متطابقتين");
+  if(v("ru").toLowerCase()==="admin")return say("اسم المستخدم غير متاح");
+  try{
+    const ex=await api(`users?username=eq.${encodeURIComponent(v("ru"))}&select=id&limit=1`);
+    if(ex.length)return say("اسم المستخدم مستخدم بالفعل");
+    const r=await api("users",{method:"POST",headers:{Prefer:"return=representation"},
+      body:JSON.stringify({full_name:v("rn"),username:v("ru"),password:$("rp").value,college:v("rc"),level:v("rl"),active:true})});
+    start(r[0]);
+  }catch(e){say(e.message)}
+};
+$("logout").onclick=()=>location.reload();
+
+async function start(u){
+  me=u;$("authBox").classList.add("hide");$("app").classList.remove("hide");$("logout").classList.remove("hide");
+  try{
+    await loadSettings();
+    if(u.admin||u.role==="assistant"){
+      [users,results]=await Promise.all([api("users?select=*&order=id"),api("quiz_results?select=*&order=updated_at.desc")]);me.staff=true;
+      tabs(u.admin?[["students","الطلاب"],["report","التقرير"],["compare","المقارنة"],["upload","رابط التطبيق"],["header","الهيدر والترحيب"]]:[["report","التقرير"],["compare","المقارنة"],["header","الهيدر والترحيب"]]);
+      show(u.admin?"students":"report");
+    }else{
+      users=[u];await loadStudentControls();
+      tabs([["welcome","الترحيب"],["student-downloads","تحميل التطبيق"],...(gradesAreVisible?[["detail","نتائجي"]]:[])]);
+      show("welcome");await renderStudentWelcome();
+    }
+  }catch(e){alert(e.message)}
+}
+function tabs(list){
+  $("mainTabs").innerHTML=list.map(([k,t])=>`<button data-t="${k}">${t}</button>`).join("");
+  $("mainTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    if(b.dataset.t==="detail")return openStudent(me.id);show(b.dataset.t)});
+}
+function show(k){
+  ["students","report","compare","detail","upload","header","welcome","student-downloads"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==k));
+  $("mainTabs").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===k||(k==="detail"&&b.dataset.t==="students"&&me.admin)));
+  if(k==="students")renderStudents();if(k==="compare")renderCompare();if(k==="upload")listFiles();if(k==="report")renderReport();if(k==="header"){$("hdTitle").value=$("siteTitle").textContent;$("hdSub").value=$("siteSub").textContent;loadWelcomeEditor();loadGradeControl()}if(k==="student-downloads")renderStudentFiles();if(k==="detail"&&!me.staff&&!gradesAreVisible)show("student-downloads");
+}
+
+/* ---------- students ---------- */
+function renderStudents(){
+  const q=$("q").value.trim().toLowerCase();
+  $("stBody").innerHTML=users.filter(u=>!q||(u.full_name+u.username).toLowerCase().includes(q)).map(u=>`
+  <tr><td>${esc(u.full_name)}</td><td>${esc(u.username)}</td><td>${esc(u.college)}</td><td>${esc(u.level)}</td>
+  <td>${u.unlocked_modules}</td>
+  <td><span class="pill ${u.active?"g":"r"}">${u.active?"نشط":"موقوف"}</span></td>
+  <td><span class="pill ${u.role==="assistant"?"o":"g"}">${u.role==="assistant"?"أدمن مساعد":"طالب"}</span></td>
+  <td class="no-print"><button class="btn sm alt" data-v="${u.id}">النتائج</button>
+  <button class="btn sm ${u.active?"warn":""}" data-s="${u.id}">${u.active?"إيقاف":"تفعيل"}</button>
+  <button class="btn sm alt" data-r="${u.id}">${u.role==="assistant"?"إلغاء المساعد":"جعله مساعداً"}</button></td></tr>`).join("")||`<tr><td colspan="8">لا يوجد طلاب مطابقون للبحث</td></tr>`;
+  $("stBody").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>openStudent(+b.dataset.v));
+  $("stBody").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>toggle(+b.dataset.s));
+  $("stBody").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>toggleRole(+b.dataset.r));
+}
+$("q").oninput=renderStudents;
+async function toggle(id){
+  const u=users.find(x=>x.id===id);
+  try{await api(`users?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({active:!u.active})});
+    u.active=!u.active;renderStudents()}catch(e){alert(e.message)}
+}
+
+async function toggleRole(id){
+  const u=users.find(x=>x.id===id),n=u.role==="assistant"?"student":"assistant";
+  try{await api(`users?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({role:n})});
+    u.role=n;renderStudents()}catch(e){alert(e.message)}
+}
+let gradesAreVisible=false;
+const defaultWelcome="<h2>أهلاً بك في منصة الاختبارات الإلكترونية</h2><p>يسعدنا انضمامك إلينا. نتمنى لك تجربة تعليمية موفقة.</p>";
+function safeWelcome(h){const d=new DOMParser().parseFromString(String(h||""),"text/html"),tags=["P","BR","B","STRONG","I","EM","U","H1","H2","H3","UL","OL","LI","SPAN","DIV"];const w=n=>[...n.childNodes].forEach(x=>{if(x.nodeType===1){if(!tags.includes(x.tagName)){x.replaceWith(...x.childNodes);return}[...x.attributes].forEach(a=>{if(a.name!=="style"||!/^(color|font-size|text-align)\\s*:/.test(a.value))x.removeAttribute(a.name)});w(x)}else if(x.nodeType!==3)x.remove()});w(d.body);return d.body.innerHTML}
+async function getSetting(k,d=""){const r=await api("site_settings?key=eq."+encodeURIComponent(k)+"&select=value&limit=1");return r.length?r[0].value:d}
+async function putSetting(k,v){await api("site_settings?on_conflict=key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({key:k,value:v,updated_at:new Date().toISOString()})})}
+async function loadStudentControls(){gradesAreVisible=(await getSetting("grades_visible","false"))==="true";results=gradesAreVisible?await api(`quiz_results?user_id=eq.${me.id}&select=*&order=updated_at.desc`):[]}
+async function renderStudentWelcome(){$("studentWelcomeText").innerHTML=safeWelcome(await getSetting("welcome_html",defaultWelcome))}
+async function renderStudentFiles(){try{const a=await api("app_files?select=*&order=created_at.desc");$("studentFiles").innerHTML=a.map(x=>`<div class="download-item"><b>${esc(x.title)}</b> — الإصدار ${esc(x.version||"—")} <a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">تحميل التطبيق</a></div>`).join("")||"<p>لا توجد تطبيقات متاحة حالياً.</p>"}catch(e){$("studentFiles").textContent=e.message}$("studentResultsLink").classList.toggle("hide",!gradesAreVisible)}
+$("welcomeContinue").onclick=()=>show("student-downloads");$("goResults").onclick=()=>openStudent(me.id);
+/* ---------- header settings ---------- */
+async function loadSettings(){
+  try{(await api("site_settings?select=*")).forEach(x=>{
+    if(x.key==="title")$("siteTitle").textContent=x.value;
+    if(x.key==="subtitle")$("siteSub").textContent=x.value});
+    document.title=$("siteTitle").textContent}catch(_){}
+}
+loadSettings();
+$("hdSave").onclick=async()=>{
+  const t=$("hdTitle").value.trim(),sb=$("hdSub").value.trim(),m=$("hdMsg");
+  if(!t){m.className="msg";return m.textContent="اكتب عنوان الموقع"}
+  const now=new Date().toISOString();
+  try{await api("site_settings?on_conflict=key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+    body:JSON.stringify([{key:"title",value:t,updated_at:now},{key:"subtitle",value:sb,updated_at:now}])});
+    m.className="msg ok";m.textContent="تم حفظ الهيدر";loadSettings()}catch(e){m.className="msg";m.textContent=e.message}
+};
+async function loadWelcomeEditor(){$("welcomeEditor").innerHTML=safeWelcome(await getSetting("welcome_html",defaultWelcome))}
+if($("welcomeToolbar")&&$("welcomeEditor"))$("welcomeToolbar").querySelectorAll("[data-cmd]").forEach(b=>b.onclick=()=>{$("welcomeEditor").focus();document.execCommand(b.dataset.cmd,false,null)});
+if($("welcomeColor"))$("welcomeColor").onclick=()=>{const c=prompt("لون بصيغة #00d2c2");if(c&&/^#[0-9a-f]{6}$/i.test(c))document.execCommand("foreColor",false,c)};
+if($("welcomeSize")&&$("welcomeEditor"))$("welcomeSize").onclick=()=>{const z=prompt("حجم الخط بالبكسل","20");if(z&&/^[8-9]|[1-9][0-9]$/.test(z)){document.execCommand("fontSize",false,"7");$("welcomeEditor").querySelectorAll("font[size='7']").forEach(x=>{x.removeAttribute("size");x.style.fontSize=z+"px"})}};
+if($("welcomeSave")&&$("welcomeEditor"))$("welcomeSave").onclick=async()=>{const m=$("welcomeMsg");try{await putSetting("welcome_html",safeWelcome($("welcomeEditor").innerHTML));m.className="msg ok";m.textContent="تم حفظ شاشة الترحيب"}catch(e){m.textContent=e.message}};
+async function loadGradeControl(){$("gradeControl").classList.toggle("hide",!me.admin);if(me.admin)$("gradesVisible").checked=(await getSetting("grades_visible","false"))==="true"}
+if($("gradesSave")&&$("gradesVisible"))$("gradesSave").onclick=async()=>{const m=$("gradesMsg");try{await putSetting("grades_visible",$("gradesVisible").checked?"true":"false");m.className="msg ok";m.textContent="تم حفظ إعدادات الدرجات"}catch(e){m.textContent=e.message}};
+/* ---------- stats ---------- */
+function stats(uid){
+  const rs=results.filter(r=>r.user_id===uid),o={};
+  for(const m of["lin","fb"]){
+    const g=p=>avg(rs.filter(r=>mode(r.quiz_title)===m&&phase(r.quiz_title)===p).map(r=>+r.score_percentage));
+    o[m]={pre:g("pre"),post:g("post")};
+  }
+  return {rs,o};
+}
+function block(u){
+  const {rs,o}=stats(u.id);
+  const t=rs.map(r=>`<tr><td>${esc(r.quiz_title)}</td><td>${modeName(mode(r.quiz_title))}</td><td>${phaseName(phase(r.quiz_title))}</td>
+    <td><b>${(+r.score_percentage).toFixed(1)}%</b></td><td><span class="pill ${r.passed?"g":"r"}">${r.passed?"اجتاز":"لم يجتز"}</span></td></tr>`).join("")
+    ||`<tr><td colspan="5">لم يؤدِّ هذا الطالب أي اختبار بعد</td></tr>`;
+  const c=["lin","fb"].map(m=>`<tr><td>${modeName(m)}</td><td>${f(o[m].pre)}</td><td>${f(o[m].post)}</td><td>${diff(o[m].pre,o[m].post)}</td></tr>`).join("");
+  return `<section class="stu"><h3>${esc(u.full_name)}</h3>
+  <div class="wrap"><table><thead><tr><th>اسم الاختبار</th><th>النمط</th><th>النوع</th><th>أحدث درجة</th><th>النتيجة</th></tr></thead><tbody>${t}</tbody></table></div>
+  <h4>مقارنة القبلي والبعدي (حسب أحدث درجة)</h4>
+  <div class="wrap"><table><thead><tr><th>النمط</th><th>متوسط القبلي</th><th>متوسط البعدي</th><th>الفرق</th></tr></thead><tbody>${c}</tbody></table></div></section>`;
+}
+function openStudent(id){
+  if(!me.staff&&!gradesAreVisible){show("student-downloads");return}
+  current=users.find(u=>u.id===id);
+  $("dTitle").textContent="نتائج الطالب: "+current.full_name;
+  $("backBtn").classList.toggle("hide",!me.staff);
+  $("dBody").innerHTML=block(current);show("detail");
+}
+function renderReport(){
+  const l=users.filter(u=>results.some(r=>r.user_id===u.id));
+  $("repBody").innerHTML=l.map(block).join("")||"<p>لا توجد نتائج بعد</p>";
+}
+$("backBtn").onclick=()=>show(me.admin?"students":"report");
+
+function renderCompare(){
+  const rows=users.filter(u=>results.some(r=>r.user_id===u.id)).map(u=>({u,o:stats(u.id).o}));
+  $("cmpBody").innerHTML=rows.map(({u,o})=>`<tr><td>${esc(u.full_name)}</td>
+    <td>${f(o.lin.pre)}</td><td>${f(o.lin.post)}</td><td>${diff(o.lin.pre,o.lin.post)}</td>
+    <td>${f(o.fb.pre)}</td><td>${f(o.fb.post)}</td><td>${diff(o.fb.pre,o.fb.post)}</td></tr>`).join("")
+    ||`<tr><td colspan="7">لا توجد نتائج بعد</td></tr>`;
+  const m=(k,p)=>avg(rows.map(r=>r.o[k][p]).filter(v=>v!=null));
+  $("cmpFoot").innerHTML=`<tr><th>متوسط المجموعة</th>${["lin","fb"].map(k=>`<th>${f(m(k,"pre"))}</th><th>${f(m(k,"post"))}</th><th>${diff(m(k,"pre"),m(k,"post"))}</th>`).join("")}</tr>`;
+}
+
+/* ---------- export ---------- */
+function detailRows(rs){return rs.map(r=>({"اسم الاختبار":r.quiz_title,"النمط":modeName(mode(r.quiz_title)),"النوع":phaseName(phase(r.quiz_title)),
+  "أحدث درجة %":+r.score_percentage,"الصحيح":r.correct_count,"عدد الأسئلة":r.total_questions,
+  "النتيجة":r.passed?"اجتاز":"لم يجتز","آخر تحديث":date(r.updated_at)}))}
+function book(sheets,name){
+  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+  sheets.forEach(([n,d])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),n));
+  XLSX.writeFile(wb,name+".xlsx");
+}
+$("xlOne").onclick=()=>{const {rs,o}=stats(current.id);
+  book([["الاختبارات",detailRows(rs)],["المقارنة",["lin","fb"].map(m=>({"النمط":modeName(m),"القبلي %":o[m].pre,"البعدي %":o[m].post,"الفرق":o[m].pre==null||o[m].post==null?null:o[m].post-o[m].pre}))]],"نتائج-"+current.username)};
+const expAll=()=>{
+  const cmp=[],det=[];
+  users.forEach(u=>{const {rs,o}=stats(u.id);if(!rs.length)return;
+    cmp.push({"الطالب":u.full_name,"اسم المستخدم":u.username,"الكلية":u.college,"المستوى":u.level,
+      "خطي قبلي":o.lin.pre,"خطي بعدي":o.lin.post,"فرق خطي":o.lin.pre==null||o.lin.post==null?null:o.lin.post-o.lin.pre,
+      "تعليقات قبلي":o.fb.pre,"تعليقات بعدي":o.fb.post,"فرق تعليقات":o.fb.pre==null||o.fb.post==null?null:o.fb.post-o.fb.pre});
+    detailRows(rs).forEach(d=>det.push({"الطالب":u.full_name,...d}))});
+  book([["المقارنة",cmp],["كل الاختبارات",det]],"تقرير-كل-الطلاب")};
+$("xlAll").onclick=expAll;$("xlRep").onclick=expAll;$("pdfRep").onclick=()=>window.print();
+$("pdfOne").onclick=()=>window.print();
+$("pdfAll").onclick=()=>window.print();
+
+/* ---------- app links ---------- */
+async function listFiles(){
+  try{
+    const a=await api("app_files?select=*&order=created_at.desc");
+    $("fileBody").innerHTML=a.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.version)}</td><td>${date(x.created_at)}</td>
+      <td><a class="btn sm" href="${esc(x.url)}" download rel="noopener">تحميل</a>
+      <button class="btn sm alt" data-c="${esc(x.url)}">نسخ الرابط</button>
+      <button class="btn sm warn" data-d="${x.id}">حذف</button></td></tr>`).join("")||`<tr><td colspan="4">لا توجد روابط محفوظة بعد</td></tr>`;
+    $("fileBody").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.c);b.textContent="تم النسخ"});
+    $("fileBody").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{
+      if(!confirm("حذف هذا الرابط؟"))return;
+      await api(`app_files?id=eq.${b.dataset.d}`,{method:"DELETE",headers:{Prefer:"return=minimal"}});listFiles()});
+  }catch(e){$("fileBody").innerHTML=`<tr><td colspan="4">تعذر تحميل الروابط: ${esc(e.message)}</td></tr>`}
+}
+$("lkBtn").onclick=async()=>{
+  const t=$("lkTitle").value.trim(),v=$("lkVer").value.trim(),u=$("lkUrl").value.trim(),m=$("upMsg");
+  if(!t||!u.startsWith("https://")){m.className="msg";return m.textContent="اكتب الاسم ورابطاً يبدأ بـ https://"}
+  try{await api("app_files",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({title:t,version:v,url:u})});
+    m.className="msg ok";m.textContent="تم حفظ الرابط";$("lkTitle").value=$("lkVer").value=$("lkUrl").value="";listFiles()
+  }catch(e){m.className="msg";m.textContent=e.message}
+};
+</script>
+</body>
+</html>
